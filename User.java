@@ -59,10 +59,21 @@ public class User {
     }
     
     public void addToPlan(int day, int workoutIndex){ // Use day as index for the day of the week
-        while (day >= weekPlan.size()){
+        if (day > 6) {
+            System.out.println("Error: One week has seven days.");
+            return;
+        }
+        while (weekPlan.size() < 7){
             weekPlan.add(new Vector<Workout>());
         }
-        weekPlan.get(day).add(customWorkouts.get(workoutIndex));
+        if (workoutIndex < customWorkouts.size())
+            {
+                weekPlan.get(day).add(customWorkouts.get(workoutIndex));
+            }
+        else
+            {
+               System.out.println("Error: Invalid custom workout"); 
+            }
     }
     
     public void resetPlan(){
@@ -126,31 +137,34 @@ public class User {
             
             if (!day.isEmpty())
                 {
+                    
                     for (int workoutIndex = 0; workoutIndex < day.size(); workoutIndex++)
                         {
+                            writer.write(day.get(workoutIndex).getName() + ",");
+                            
                             if (day.get(workoutIndex) instanceof StrengthWorkout strengthWorkout){
-                            writer.write("Strength Workout,");
-                            writer.write(strengthWorkout.getMuscleGroup() + ",");
-                            writer.write(strengthWorkout.getWeight() + ",");
-                            writer.write(strengthWorkout.getSets() + "," + strengthWorkout.getReps() + "\n");
+                                writer.write("Strength Workout,");
+                                writer.write(strengthWorkout.getMuscleGroup() + ",");
+                                writer.write(strengthWorkout.getWeight() + ",");
+                                writer.write(strengthWorkout.getSets() + "," + strengthWorkout.getReps() + "\n");
+                            }
+                                else if (day.get(workoutIndex) instanceof CardioWorkout cardioWorkout){
+                                writer.write("Cardio Workout,");
+                                writer.write(cardioWorkout.getCardioTime() + ",");
+                                writer.write(cardioWorkout.getDistance() + "\n");
+                            } else {
+                                writer.write("Generic Workout\n");
+                            }
                         }
-                            else if (day.get(workoutIndex) instanceof CardioWorkout cardioWorkout){
-                            writer.write("Cardio Workout,");
-                            writer.write(cardioWorkout.getCardioTime() + ",");
-                            writer.write(cardioWorkout.getDistance() + "\n");
-                        } else {
-                            writer.write("Generic Workout\n");
-                        }
-                    }
                 }
             else
                 {
-                    writer.write("No workouts\n");
+                    writer.write("N/A\n");
                 }
             
         }
         
-        System.out.println("--------------");
+        System.out.println("Weekly Plan saved to records.\n--------------");
         writer.close();
         } catch (IOException e) {
             e.printStackTrace();
@@ -164,6 +178,7 @@ public class User {
             BufferedReader reader = new BufferedReader(new FileReader(username + ".txt"));
             int index = 0;
             Vector<Workout> readWorkouts = new Vector<>();
+            Vector<Vector<Workout>> readPlan = new Vector<>();
             Vector<Vector<Object>> records = new Vector<>();
             
             // Will read file line by line
@@ -172,9 +187,13 @@ public class User {
             username = reader.readLine();
             reader.readLine(); reader.readLine();
             
+            // Will add days to weekly plan vector
+            for (int i = 0; i < 7; i++){
+                readPlan.add(new Vector<Workout>());
+            }
+            
             // Will run through each custom workout until the weekly plan
             while(!(fileLine = reader.readLine()).equals("Current Weekly Plan:")){
-                System.out.println("HIHIHIHIHI");
                 String[] lineSplit = fileLine.split(",");
                 records.add(new Vector<>());
                 
@@ -184,13 +203,6 @@ public class User {
                 
                 index++;
             }
-            
-            // Will read the weekly plan
-            while((fileLine = reader.readLine()) != null){
-                
-            }
-            
-            System.out.println("--------------");
             
             // Will add objects to the local custom workouts vector and pass them to the global custom workouts vector
             // System.out.println(records.size());       Checking for size of vector
@@ -215,7 +227,20 @@ public class User {
             
             //System.out.println(readWorkouts.size());      Checking for size of vector
             customWorkouts = readWorkouts;
-            System.out.println("--------------");
+            
+            
+            // Will read the weekly plan
+            int dayIndex = 1;
+            while((fileLine = reader.readLine()) != null){
+                if (fileLine.matches("Day: " + dayIndex)){
+                    dayIndex++;
+                }
+                else if (fileLine.matches("N/A")){
+                    
+                }
+                
+            }
+            
             
         reader.close();
         } catch (IOException e) {
