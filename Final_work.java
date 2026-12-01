@@ -1,7 +1,6 @@
+import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.Vector;
-import java.util.InputMismatchException;
-import java.time.LocalDate;
 
 public class  Final_work{
 
@@ -48,7 +47,7 @@ public class  Final_work{
         //track workout or create a new one
         public static int workout(){
            while (true){
-            System.out.println("Workout");
+            System.out.println("Workout" + "\n" + "1 track workout: \n" + " 2 create new workout: \n" + "0 back: ");
             switch (input(0,2)){
                 case 1:
                     System.out.println("Track workout");
@@ -72,10 +71,11 @@ public class  Final_work{
             while (true){
             System.out.println("Calorie Tracker");
             System.out.println("todays meals: " + meals.size());
-            System.out.println("calories consumed: " + calTotal + " / " + dailyCal + " daily calories");   
+            System.out.println("calories consumed: " + calTotal + " / " + dailyCal + " daily calories"); 
+            System.out.println("1 calculate calories needed: \n" + "2 add new meal: \n" + "0 back: ");  
             switch (input(0,2)){
                 case 1:
-                    System.out.println("Track calories");
+                    System.out.println("calculate calories ");
                     
                     dailyCal += calCalc();
                     System.out.println("you need " + dailyCal + " daily calories");
@@ -102,7 +102,7 @@ public class  Final_work{
                 int age = 0;
             
             //weight unit option selection
-           
+           System.out.println("select weight unit: \n" + "1 kg: \n" + "2 lb: \n" + "0 exit: ");
             switch (input(0,2)){
                 case 1:
                     System.out.println("enter weight in kg: ");
@@ -118,6 +118,7 @@ public class  Final_work{
                     return (0);
             }
                     //height unit option selection
+                    System.out.println("select height unit: \n" + "1 cm: \n" + "2 ft: \n" + "0 exit: ");
                     switch (input(0,2)){
                          
                         case 1:
@@ -133,7 +134,7 @@ public class  Final_work{
                     return (0);
                     }
                     //age input
-                    
+                    System.out.println("1 enter age: \n" + "0 exit: ");
                     switch (input(0,1)){
                         case 1:
                             System.out.println("enter age: ");
@@ -145,7 +146,7 @@ public class  Final_work{
                            
                     }
                     //gender selection
-                
+                    System.out.println("select gender: \n" + "1 man: \n" + "2 woman: \n" + "0 exit: ");
                     switch (input(0,2)){
                         case 1:
                             System.out.println("man: ");
