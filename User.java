@@ -234,12 +234,31 @@ public class User {
             while((fileLine = reader.readLine()) != null){
                 if (fileLine.matches("Day: " + dayIndex)){
                     dayIndex++;
+                    System.out.println(dayIndex);
                 }
                 else if (fileLine.matches("N/A")){
-                    
+                    System.out.println("Hi");
+                }
+                else if (!fileLine.isBlank()){                    
+                    String[] lineSplit = fileLine.split(",");
+        
+                    switch (lineSplit[1]) {
+                        case "Strength Workout": {
+                            System.out.println("Strength");
+                            readPlan.get(dayIndex - 1).add(new StrengthWorkout(lineSplit[0],lineSplit[2],Double.parseDouble(lineSplit[3]),Integer.parseInt(lineSplit[4]),Integer.parseInt(lineSplit[5])));
+                            break;
+                        }
+                        case "Cardio Workout": {
+                            System.out.println("Cardio");
+                            readPlan.get(dayIndex - 1).add(new CardioWorkout(lineSplit[0],Integer.parseInt(lineSplit[2]),Double.parseDouble(lineSplit[3])));
+                            break;
+                        }
+                    }
                 }
                 
             }
+            
+            weekPlan = readPlan;
             
             
         reader.close();
