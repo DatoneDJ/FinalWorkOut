@@ -167,7 +167,8 @@ public class User {
         System.out.println("Weekly Plan saved to records.\n--------------");
         writer.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Error writing to file.");
+            //e.printStackTrace();
         }
     }
     
@@ -263,7 +264,8 @@ public class User {
             
         reader.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("New user detected.");
+            //e.printStackTrace();
         }
     }
     
