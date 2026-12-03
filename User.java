@@ -171,7 +171,7 @@ public class User {
         }
     }
     
-    public void readCustomWorkouts(){
+    public void readUserFile(){
         
         // Will try opening and catch if unable
         try {
