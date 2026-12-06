@@ -6,11 +6,19 @@ public class  Final_work{
 
     public static Scanner scanner = new Scanner(System.in);
 
+    public static User currentUser;
+
  	public static void main(String[] args) {
 
-        System.out.println("enter user name: ");
+    
 
-        System.out.println("enter password: ");
+        System.out.println("enter user name: ");
+   String username = scanner.next();
+
+currentUser = new User(username);
+
+// Load previously saved workouts
+currentUser.readUserFile();
 
         //user oprion slection
         int option =  0;
@@ -18,7 +26,7 @@ public class  Final_work{
         while (true){
 
             //name placeholder for user name
-            System.out.println("Hello " + "name " );
+            System.out.println("Hello " + currentUser.getUsername() );
 
             //option menu
             System.out.println("1 workout: \n" +
@@ -50,10 +58,11 @@ public class  Final_work{
             System.out.println("Workout" + "\n" + "1 track workout: \n" + " 2 create new workout: \n" + "0 back: ");
             switch (input(0,2)){
                 case 1:
-                    System.out.println("Track workout");
+                    trackWorkout();
+
                     break;
                 case 2:
-                    System.out.println("Create new workout");
+                    createWorkout(null, null, null, 0, 0, 0, 0, 0);
                     break;
                 case 0:
                     System.out.println("Back");
@@ -84,16 +93,103 @@ public class  Final_work{
                     System.out.println("enter a new meal");
                     meals.add(inputString());
                     mealCalories.add(calCalc());
+                    calTotal += mealCalories.lastElement();
+                    currentUser.writeRecords();
                     break;
                 case 0:
                     System.out.println("Back");
                     return (0);
             }
         }
+        }//track workout
+        public static void trackWorkout(){
+            
+            currentUser.getWeekPlan(index);
+
+            System.out.println("todays planed workout: " + currentUser.getTodaysWorkout(index));
+            System.out.println("1. track todays workout: \n" + "2. track custom workout: \n" + "0 back: ");
+            switch (input(0,2)){
+                case 1:
+                    currentUser.trackWorkout(index);
+                    break;
+                case 2:
+                    currentUser.displayCustomWorkouts();
+                    System.out.println("select workout to track: ");
+                    break;
+                case 0:
+                    System.out.println("Back");
+                    return;
+            }
+        }
+           
+        //create a new workout
+        public static void createWorkout(String type, String name, String muscleGroup, double weight, int sets, int reps, int cardioTime, double distance){
+           
+        System.out.println("enter workout name: ");
+        name = inputString();
+           System.out.println("1 strength workout: \n" + "2 cardio workout: \n" + "0 back: ");
+           switch (input(0,2)){
+            case 1:
+
+                type = "strength";
+                System.out.println("enter muscle group: ");
+                muscleGroup = inputString();
+                System.out.println("enter weight: ");
+                weight = inputDouble();
+                System.out.println("enter sets: ");
+                sets = input(0,1000);
+                System.out.println("enter reps: ");
+                reps = input(0,1000);   
+                break;
+            case 2:
+                type = "cardio";
+                System.out.println("enter cardio time in minutes: ");
+                cardioTime = input(0,1000);
+                System.out.println("enter distance in km: ");
+                distance = inputDouble(); 
+                System.out.println("enter weight: ");
+                weight = inputDouble(); 
+                break;
+            case 0:
+                System.out.println("Back");
+                return;
+              } 
+           
+            currentUser.addWorkout(type, name, muscleGroup, weight, sets, reps, cardioTime, distance);
         }
         //workout planer
         public static void plan(){
             System.out.println("Plan");
+            currentUser.getWeekPlan(index);
+            System.out.println("1. see current plan: \n" + "2. edit plan: \n" + "3. reset plan: \n" + "0 back: ");
+            switch (input(0,3)){
+                case 1:
+                    System.out.println("Current plan: ");
+                    currentUser.getWeekPlan(index);
+                    break;
+                case 2:
+                    System.out.println("Edit plan: ");
+
+                    System.out.println("enter day of the week (1-7): ");
+                    int day = input(1,7);
+
+                    System.out.println("select workout to add to plan: ");
+                    currentUser.displayCustomWorkouts();
+
+                    int workoutIndex = input(0, currentUser.getCustomWorkout().size() - 1);
+
+
+                    currentUser.addToPlan(day, workoutIndex);
+                    break;
+                case 3:
+                    System.out.println("reset plan: ");
+                    currentUser.resetPlan();
+                    break;    
+                case 0:
+                    System.out.println("Back");
+                    return;
+            }
+        currentUser.addToPlan(int day, int workoutIndex);
         }
         //calorie calculator
         public static double calCalc(){
@@ -178,7 +274,7 @@ return 0;
                 else {
                     break;
                 }
-                return input;
+                
             } catch (InputMismatchException e){
                 System.out.println("Invalid input");
                 scanner.nextLine();
@@ -207,3 +303,4 @@ return 0;
   
   }
 }
+
