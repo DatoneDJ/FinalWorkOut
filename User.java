@@ -1,4 +1,3 @@
-import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.BufferedWriter;
@@ -97,7 +96,7 @@ public class User {
         }
     }*/
     
-    public void writeRecords(){
+    public void writeUserRecords(){
         
         // Will try opening and catch if it can't open/make file
         try {
@@ -208,7 +207,7 @@ public class User {
             // Will add objects to the local custom workouts vector and pass them to the global custom workouts vector
             // System.out.println(records.size());       Checking for size of vector
             for (int objectIndex = 0; objectIndex < index - 1; objectIndex++){
-                System.out.println(objectIndex);
+                //System.out.println(objectIndex);
                 if (records.get(objectIndex).get(1).equals("Strength Workout")){ // Will cast values to their intended type
                     readWorkouts.add(new StrengthWorkout(
                             (String) records.get(objectIndex).get(0),
@@ -235,22 +234,22 @@ public class User {
             while((fileLine = reader.readLine()) != null){
                 if (fileLine.matches("Day: " + dayIndex)){
                     dayIndex++;
-                    System.out.println(dayIndex);
+                    //System.out.println(dayIndex);
                 }
                 else if (fileLine.matches("N/A")){
-                    System.out.println("Hi");
+                    //System.out.println("Hi");
                 }
                 else if (!fileLine.isBlank()){                    
                     String[] lineSplit = fileLine.split(",");
         
                     switch (lineSplit[1]) {
                         case "Strength Workout": {
-                            System.out.println("Strength");
+                            //System.out.println("Strength");
                             readPlan.get(dayIndex - 1).add(new StrengthWorkout(lineSplit[0],lineSplit[2],Double.parseDouble(lineSplit[3]),Integer.parseInt(lineSplit[4]),Integer.parseInt(lineSplit[5])));
                             break;
                         }
                         case "Cardio Workout": {
-                            System.out.println("Cardio");
+                            //System.out.println("Cardio");
                             readPlan.get(dayIndex - 1).add(new CardioWorkout(lineSplit[0],Integer.parseInt(lineSplit[2]),Double.parseDouble(lineSplit[3])));
                             break;
                         }
@@ -266,6 +265,114 @@ public class User {
         } catch (IOException e) {
             System.out.println("New user detected.");
             //e.printStackTrace();
+        }
+    }
+    
+    public void writeRecords(){
+        
+        Vector<String> readingRecords = new Vector<>();
+        String fileLine;
+        int weekNum = 1;
+        
+        try {            
+            BufferedReader reader = new BufferedReader(new FileReader(username + "Records.txt"));
+            reader.readLine();
+            weekNum = Integer.parseInt(reader.readLine());
+            weekNum++;
+            reader.readLine();
+            
+            // Saving previous records
+            while ((fileLine = reader.readLine()) != null){
+                readingRecords.add(fileLine);
+                
+            }
+            
+            reader.close();
+            
+        } catch (IOException e) {
+            //System.out.println("Error writing to file.");
+            weekNum = 1;
+        }
+        
+        try {
+            int dayNum = 1;
+            
+            // Now Writing
+            BufferedWriter writer = new BufferedWriter(new FileWriter(username + "Records.txt"));
+            
+            writer.write("------- Current Week -------\n" + (weekNum) + "\n----------------------------\n");
+            
+            for (String line : readingRecords){
+                writer.write(line + "\n");
+            }
+            
+                writer.write("\n---Week " + (weekNum) + "---\n");
+                for (Vector<Workout> day : weekPlan){
+                    writer.write("-Day: " + dayNum + "-\n");
+                    for (Workout workout : day){
+                        if (workout instanceof StrengthWorkout strengthWorkout){
+                        writer.write(strengthWorkout.getName() + " | Strength | " + strengthWorkout.getMuscleGroup() + " workout | " + strengthWorkout.getWeight() + " weight | " + strengthWorkout.getSets() + " sets of " + strengthWorkout.getReps() + " reps |\n");
+                    }
+                        else if (workout instanceof CardioWorkout cardioWorkout){
+                        writer.write(cardioWorkout.getName() + " | Cardio | " + cardioWorkout.getCardioTime() + " seconds | " + cardioWorkout.getDistance() + " distance |\n");
+                        }
+                    }
+                    if (day.isEmpty()){
+                        writer.write("N/A\n");
+                    }
+                    dayNum++;
+                }
+            
+            for (Vector<Workout> day : weekPlan){
+                for (Workout workout : day){
+                    if (workout instanceof StrengthWorkout strengthWorkout){
+                        writer.write(strengthWorkout.getName() + " | Strength | " + strengthWorkout.getMuscleGroup() + " workout | " + strengthWorkout.getWeight() + " weight | " + strengthWorkout.getSets() + " sets of " + strengthWorkout.getReps() + " reps |\n");
+                    }
+                    else if (workout instanceof CardioWorkout cardioWorkout){
+                        writer.write(cardioWorkout.getName() + " | Cardio | " + cardioWorkout.getCardioTime() + " seconds | " + cardioWorkout.getDistance() + " distance |\n");
+                    }
+                }
+            }
+            
+            System.out.println("Records recorded.\n--------------");
+            writer.close();
+        }
+        catch (IOException e) {
+            System.out.println("Error writing to file.");
+        }
+        
+    }
+    
+    // Write user to users list method
+    public void writeUsersList() {
+        Vector<String> readList = new Vector<>();
+        String fileLine;
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader("users.txt"));
+            
+            while ((fileLine = reader.readLine()) != null){
+                if (!(fileLine.equals(username))){
+                    readList.add(fileLine);
+                }
+            }
+            
+            reader.close();
+        } catch (IOException e) {
+            System.out.println("No user list found. creating new one.");
+        }
+        
+        try {
+            BufferedWriter writer = new BufferedWriter(new FileWriter("users.txt"));
+            
+            for (String line : readList){
+                writer.write(line + "\n");
+            }
+            writer.write(username);
+            
+            System.out.println("User list recorded.\n--------------");
+            writer.close();
+        } catch (IOException e) {
+            System.out.println("Error creating user list.");
         }
     }
     
