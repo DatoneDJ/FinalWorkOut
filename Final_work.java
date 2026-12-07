@@ -1,396 +1,368 @@
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.BufferedWriter;
-import java.io.BufferedReader;
-import java.io.IOException;
+import java.util.InputMismatchException;
+import java.util.Scanner;
 import java.util.Vector;
+import java.time.LocalDate;
 
-public class User {
-    private String username;
-    private Vector<Workout> customWorkouts = new Vector<>();
-    private Vector<Vector<Workout>> weekPlan = new Vector<>();
-    private Vector<Vector<Object>> records = new Vector<>();
-    private Workout[] workoutRecords;
-    
-    //------------------Constructors------------------
-    
-    public User() {
-        username = "Placeholder";
-    }
-    
-    public User(String username){
-        this.username = username;
-    }
-    
-    //------------------Setters------------------
-    public void setUsername(String username){
-        this.username = username;
-    }
-    
-    //------------------Getters------------------
-    public String getUsername(){
-        return username;
-    }
-    
-    public Workout getCustomWorkout(int index){
-        return customWorkouts.get(index);
-    }
-    
-    public Vector<Workout> getWeekPlan(int index){
-        return weekPlan.get(index); // Note that it returns a vector of workouts, specifically the index of the day
-    }
-    
-    //------------------Methods------------------
-    public void addWorkout(String type, String name, String muscleGroup, double weight, int sets, int reps, int cardioTime, double distance){
-        switch (type) {
-            case "Strength": {
-                StrengthWorkout custom = new StrengthWorkout(name,muscleGroup,weight,sets,reps);
-                customWorkouts.add(custom);
-                break;
-            }
-            case "Cardio": {
-                CardioWorkout custom = new CardioWorkout(name,cardioTime,distance);
-                customWorkouts.add(custom);
-                break;
-            }
-        }
-                
-    }
-    
-    public void addToPlan(int day, int workoutIndex){ // Use day as index for the day of the week
-        if (day > 6) {
-            System.out.println("Error: One week has seven days.");
-            return;
-        }
-        while (weekPlan.size() < 7){
-            weekPlan.add(new Vector<Workout>());
-        }
-        if (workoutIndex < customWorkouts.size())
-            {
-                weekPlan.get(day).add(customWorkouts.get(workoutIndex));
-            }
-        else
-            {
-               System.out.println("Error: Invalid custom workout"); 
-            }
-    }
-    
-    public void resetPlan(){
-        weekPlan.clear();
-    }
-    
-    // Display methods
-    public void displayUserInfo(){
-        System.out.println(username);
-    }
-    
-    public void displayCustomWorkouts(){
-        for (Workout workout : customWorkouts){
-           System.out.println(workout.getName());
-        }
-    }
-    
-    /*public void displayWorkoutRecords() {
-        for (Workout workout : customWorkouts){
-           System.out.println(workout.getName());
-        }
-    }*/
-    
-    public void writeUserRecords(){
-        
-        // Will try opening and catch if it can't open/make file
-        try {
-            BufferedWriter writer = new BufferedWriter(new FileWriter(username + ".txt"));
-            
-            // Will first write user info
-            writer.write("Username:\n" + username + "\n\nCustom Workouts:\n");
-            
-            
-            for (Workout workout : customWorkouts){
-                writer.write(workout.getName() + ",");
+public class  Final_work{
 
-                // Checks if the workout is a strength or cardio workout, or neither
+    public static Scanner scanner = new Scanner(System.in);
 
-                if (workout instanceof StrengthWorkout strengthWorkout){
-                    writer.write("Strength Workout,");
-                    writer.write(strengthWorkout.getMuscleGroup() + ",");
-                    writer.write(strengthWorkout.getWeight() + ",");
-                    writer.write(strengthWorkout.getSets() + "," + strengthWorkout.getReps() + "\n");
-                }
-                else if (workout instanceof CardioWorkout cardioWorkout){
-                    writer.write("Cardio Workout,");
-                    writer.write(cardioWorkout.getCardioTime() + ",");
-                    writer.write(cardioWorkout.getDistance() + "\n");
-                } else {
-                    writer.write("Generic Workout\n");
-                }
+    public static User currentUser;
 
-                System.out.println(workout.getName() + " saved to records.");
+            //calorie and meal tracking variables
+            public static double calTotal = 0;
+            public static double dailyCal = 0;
+            public static Vector<String> meals = new Vector<String>(); 
+            public static Vector<Double> mealCalories = new Vector<Double>(); 
+
+ 	public static void main(String[] args) {
+
+    //user name input
+        System.out.println("enter user name: ");
+    String username = scanner.next();
+
+currentUser = new User(username);
+
+// Load previously saved workouts
+currentUser.readUserFile();
+currentUser.writeUsersList();
+
+        //user oprion slection
+        int option =  0;
+
+        while (true){
+
+            //name placeholder for user name
+            System.out.println("Hello " + currentUser.getUsername() );
+
+            //option menu
+            System.out.println("1 workout: \n" +
+            "2 plan: \n" +
+            "3 calorie tracker: \n" +
+            "4. records: \n" +
+            "0 exit: ");
+
+            option = input(0,3);
+
+            switch (option){
+                case 1:
+                    workout();
+                    break;
+                case 2:
+                    plan();
+                    break;
+                case 3:
+                    calorieTracker();   
+                    break;
+                case 4:
+                    currentUser.displayReceipts();
+                case 0:
+                    currentUser.writeRecords();
+                    System.out.println("Goodbye");
+                    System.exit(0);
             }
-        writer.write("\nCurrent Weekly Plan:");
-        
-        int dayIndex = 0;
-        for (Vector<Workout> day : weekPlan){
+        }
+    }
+        //track workout or create a new one
+        public static int workout(){
+           while (true){
+            System.out.println("Workout" + "\n" + "1 track workout: \n" + " 2 create new workout: \n" + "0 back: ");
+            switch (input(0,2)){
+                case 1:
+                    trackWorkout();
+                    break;
+                case 2:
+                    createWorkout(null, null, null, 0, 0, 0, 0, 0);
+                    break;
+                case 0:
+                    System.out.println("Back");
+                    return (0);
+            }
+            }
+        }
+    
+        //tracker for calories
+        public static double calorieTracker(){
             
-            writer.write("\nDay: " + ++dayIndex + "\n");
-            
-            if (!day.isEmpty())
-                {
+            while (true){
+                //prints the current meals and calories consumed
+            System.out.println("Calorie Tracker");
+            System.out.println("todays meals: " + meals.size());
+            System.out.println("calories consumed: " + calTotal + " / " + dailyCal + " daily calories"); 
+            System.out.println("1 calculate calories needed: \n" + "2 add new meal: \n" + "0 back: ");  
+          
+          
+            switch (input(0,2)){
+                //calculate daily calories needed
+                case 1:
+                    System.out.println("calculate calories ");
                     
-                    for (int workoutIndex = 0; workoutIndex < day.size(); workoutIndex++)
-                        {
-                            writer.write(day.get(workoutIndex).getName() + ",");
-                            
-                            if (day.get(workoutIndex) instanceof StrengthWorkout strengthWorkout){
-                                writer.write("Strength Workout,");
-                                writer.write(strengthWorkout.getMuscleGroup() + ",");
-                                writer.write(strengthWorkout.getWeight() + ",");
-                                writer.write(strengthWorkout.getSets() + "," + strengthWorkout.getReps() + "\n");
-                            }
-                                else if (day.get(workoutIndex) instanceof CardioWorkout cardioWorkout){
-                                writer.write("Cardio Workout,");
-                                writer.write(cardioWorkout.getCardioTime() + ",");
-                                writer.write(cardioWorkout.getDistance() + "\n");
-                            } else {
-                                writer.write("Generic Workout\n");
-                            }
-                        }
-                }
-            else
-                {
-                    writer.write("N/A\n");
-                }
-            
+                    dailyCal += calCalc();
+                    System.out.println("you need " + dailyCal + " daily calories");
+                    break;
+               //add a new meal and its calories
+                case 2:
+                    System.out.println("enter a new meal");
+                    meals.add(inputString());
+                    System.out.println("enter calories for this meal");
+                    mealCalories.add(inputDouble());
+                    calTotal += mealCalories.lastElement();
+                    break;
+                //back to main menu
+                case 0:
+                    System.out.println("Back");
+                    return (0);
+            }
         }
-        
-        System.out.println("Weekly Plan saved to records.\n--------------");
-        writer.close();
-        } catch (IOException e) {
-            System.out.println("Error writing to file.");
-            //e.printStackTrace();
-        }
-    }
-    
-    public void readUserFile(){
-        
-        // Will try opening and catch if unable
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader(username + ".txt"));
-            int index = 0;
-            Vector<Workout> readWorkouts = new Vector<>();
-            Vector<Vector<Workout>> readPlan = new Vector<>();
-            Vector<Vector<Object>> records = new Vector<>();
-            
-            // Will read file line by line
-            String fileLine;
-            reader.readLine();
-            username = reader.readLine();
-            reader.readLine(); reader.readLine();
-            
-            // Will add days to weekly plan vector
-            for (int i = 0; i < 7; i++){
-                readPlan.add(new Vector<Workout>());
+        }//track workout
+        public static void trackWorkout(){
+            //get the index of the current day of the week (0-6)
+            int todayIndex = LocalDate.now().getDayOfWeek().getValue() - 1;
+            Vector<Workout> todaysPlan = currentUser.getWeekPlan(todayIndex);
+            boolean plan = !todaysPlan.isEmpty();
+
+            //display the planned workouts for today
+            System.out.println("todays planed workout: ");
+            for (Workout workout : todaysPlan) {
+                workout.displayWorkout();
             }
+           
+            System.out.println("1. track todays workout: \n" + "2. track custom workout: \n" + "0 back: ");
+
             
-            // Will run through each custom workout until the weekly plan
-            while(!(fileLine = reader.readLine()).equals("Current Weekly Plan:")){
-                String[] lineSplit = fileLine.split(",");
-                records.add(new Vector<>());
-                
-                for (int stringIndex = 0; stringIndex < lineSplit.length; stringIndex++) {
-                    records.get(index).add(lineSplit[stringIndex]);
-                }
-                
-                index++;
-            }
-            
-            // Will add objects to the local custom workouts vector and pass them to the global custom workouts vector
-            // System.out.println(records.size());       Checking for size of vector
-            for (int objectIndex = 0; objectIndex < index - 1; objectIndex++){
-                //System.out.println(objectIndex);
-                if (records.get(objectIndex).get(1).equals("Strength Workout")){ // Will cast values to their intended type
-                    readWorkouts.add(new StrengthWorkout(
-                            (String) records.get(objectIndex).get(0),
-                            (String) records.get(objectIndex).get(2),
-                            Double.parseDouble((String) records.get(objectIndex).get(3)),
-                            Integer.parseInt((String)records.get(objectIndex).get(4)),
-                            Integer.parseInt((String)records.get(objectIndex).get(5))
-                    ));
-                } else if (records.get(objectIndex).get(1).equals("Cardio Workout")){
-                    readWorkouts.add(new CardioWorkout(
-                            (String) records.get(objectIndex).get(0),
-                            Integer.parseInt((String)records.get(objectIndex).get(2)),
-                            Double.parseDouble((String) records.get(objectIndex).get(3))
-                    ));
-                }
-            }
-            
-            //System.out.println(readWorkouts.size());      Checking for size of vector
-            customWorkouts = readWorkouts;
-            
-            
-            // Will read the weekly plan
-            int dayIndex = 1;
-            while((fileLine = reader.readLine()) != null){
-                if (fileLine.matches("Day: " + dayIndex)){
-                    dayIndex++;
-                    //System.out.println(dayIndex);
-                }
-                else if (fileLine.matches("N/A")){
-                    //System.out.println("Hi");
-                }
-                else if (!fileLine.isBlank()){                    
-                    String[] lineSplit = fileLine.split(",");
         
-                    switch (lineSplit[1]) {
-                        case "Strength Workout": {
-                            //System.out.println("Strength");
-                            readPlan.get(dayIndex - 1).add(new StrengthWorkout(lineSplit[0],lineSplit[2],Double.parseDouble(lineSplit[3]),Integer.parseInt(lineSplit[4]),Integer.parseInt(lineSplit[5])));
-                            break;
-                        }
-                        case "Cardio Workout": {
-                            //System.out.println("Cardio");
-                            readPlan.get(dayIndex - 1).add(new CardioWorkout(lineSplit[0],Integer.parseInt(lineSplit[2]),Double.parseDouble(lineSplit[3])));
-                            break;
-                        }
+            switch (input(0,2)){
+                case 1:
+                    if (plan) {
+                      System.out.println("Tracking today's planned workout:");
+                      for (Workout workout : todaysPlan) {
+                          workout.displayWorkout();
+                      }
+                    } else {
+                        System.out.println("No planned workout for today.");
                     }
-                }
-                
-            }
-            
-            weekPlan = readPlan;
-            
-            
-        reader.close();
-        } catch (IOException e) {
-            System.out.println("New user detected.");
-            //e.printStackTrace();
-        }
-    }
-    
-    public void writeRecords(){
-        
-        Vector<String> readingRecords = new Vector<>();
-        String fileLine;
-        int weekNum = 1;
-        
-        try {            
-            BufferedReader reader = new BufferedReader(new FileReader(username + "Records.txt"));
-            reader.readLine();
-            weekNum = Integer.parseInt(reader.readLine());
-            weekNum++;
-            reader.readLine();
-            
-            // Saving previous records
-            while ((fileLine = reader.readLine()) != null){
-                readingRecords.add(fileLine);
-                
-            }
-            
-            reader.close();
-            
-        } catch (IOException e) {
-            //System.out.println("Error writing to file.");
-            weekNum = 1;
-        }
-        
-        try {
-            int dayNum = 1;
-            
-            // Now Writing
-            BufferedWriter writer = new BufferedWriter(new FileWriter(username + "Records.txt"));
-            
-            writer.write("------- Current Week -------\n" + (weekNum) + "\n----------------------------\n");
-            
-            for (String line : readingRecords){
-                writer.write(line + "\n");
-            }
-            
-                writer.write("\n---Week " + (weekNum) + "---\n");
-                for (Vector<Workout> day : weekPlan){
-                    writer.write("-Day: " + dayNum + "-\n");
-                    for (Workout workout : day){
-                        if (workout instanceof StrengthWorkout strengthWorkout){
-                        writer.write(strengthWorkout.getName() + " | Strength | " + strengthWorkout.getMuscleGroup() + " workout | " + strengthWorkout.getWeight() + " weight | " + strengthWorkout.getSets() + " sets of " + strengthWorkout.getReps() + " reps |\n");
+                    break;
+                case 2:
+                    int count = customWorkoutCount();
+                    if (count == 0) {
+                        System.out.println("No custom workouts available. Please create a workout first.");
+                        break;
                     }
-                        else if (workout instanceof CardioWorkout cardioWorkout){
-                        writer.write(cardioWorkout.getName() + " | Cardio | " + cardioWorkout.getCardioTime() + " seconds | " + cardioWorkout.getDistance() + " distance |\n");
-                        }
-                    }
-                    if (day.isEmpty()){
-                        writer.write("N/A\n");
-                    }
-                    dayNum++;
-                }
-            
-            for (Vector<Workout> day : weekPlan){
-                for (Workout workout : day){
-                    if (workout instanceof StrengthWorkout strengthWorkout){
-                        writer.write(strengthWorkout.getName() + " | Strength | " + strengthWorkout.getMuscleGroup() + " workout | " + strengthWorkout.getWeight() + " weight | " + strengthWorkout.getSets() + " sets of " + strengthWorkout.getReps() + " reps |\n");
-                    }
-                    else if (workout instanceof CardioWorkout cardioWorkout){
-                        writer.write(cardioWorkout.getName() + " | Cardio | " + cardioWorkout.getCardioTime() + " seconds | " + cardioWorkout.getDistance() + " distance |\n");
-                    }
-                }
+                    currentUser.displayCustomWorkouts();
+                    System.out.println("select workout to track: ");
+                    currentUser.getCustomWorkout(input(0, count - 1)).displayWorkout();
+                    break;
+                case 0:
+                    System.out.println("Back");
+                    return;
             }
-            
-            System.out.println("Records recorded.\n--------------");
-            writer.close();
-        }
-        catch (IOException e) {
-            System.out.println("Error writing to file.");
-        }
         
-    }
-    
-    public void displayReceipts(){
-        String fileLine;
-        try {            
-            BufferedReader reader = new BufferedReader(new FileReader(username + "Records.txt"));
-            
-            while ((fileLine = reader.readLine()) != null){
-                System.out.println(fileLine);
-            }
-            
-            reader.close();
-            
-            } catch (IOException e) {
-            System.out.println("Error reading file.");
-        }
-            
-    }
-    
-    // Write user to users list method
-    public void writeUsersList() {
-        Vector<String> readList = new Vector<>();
-        String fileLine;
-        try {
-            BufferedReader reader = new BufferedReader(new FileReader("users.txt"));
-            
-            while ((fileLine = reader.readLine()) != null){
-                if (!(fileLine.equals(username))){
-                    readList.add(fileLine);
-                }
-            }
-            
-            reader.close();
-        } catch (IOException e) {
-            System.out.println("No user list found. creating new one.");
-        }
-        
-        try {
-            BufferedWriter writer = new BufferedWriter(new FileWriter("users.txt"));
-            
-            for (String line : readList){
-                writer.write(line + "\n");
-            }
-            writer.write(username);
-            
-            System.out.println("User list recorded.\n--------------");
-            writer.close();
-        } catch (IOException e) {
-            System.out.println("Error creating user list.");
-        }
-    }
-    
 }
+        //create a new workout
+        public static void createWorkout(String type, String name, String muscleGroup, double weight, int sets, int reps, int cardioTime, double distance){
+           
+        System.out.println("enter workout name: ");
+        name = inputString();
+           System.out.println("1 strength workout: \n" + "2 cardio workout: \n" + "0 back: ");
+           switch (input(0,2)){
+            case 1:
+
+                type = "Strength";
+                System.out.println("enter muscle group: ");
+                muscleGroup = inputString();
+                System.out.println("enter weight: ");
+                weight = inputDouble();
+                System.out.println("enter sets: ");
+                sets = input(0,1000);
+                System.out.println("enter reps: ");
+                reps = input(0,1000);   
+                break;
+            case 2:
+                type = "Cardio";
+                System.out.println("enter cardio time in seconds: ");
+                cardioTime = input(0,1000);
+                System.out.println("enter distance in miles: ");
+                distance = inputDouble(); 
+                System.out.println("enter weight: ");
+                weight = inputDouble(); 
+                break;
+            case 0:
+                System.out.println("Back");
+                return;
+              } 
+           
+            currentUser.addWorkout(type, name, muscleGroup, weight, sets, reps, cardioTime, distance);
+            currentUser.writeUserRecords();
+        }
+        //workout planer
+        public static void plan(){
+            System.out.println("Plan");
+            System.out.println("1. see current plan: \n" + "2. edit plan: \n" + "3. reset plan: \n" + "0 back: ");
+            switch (input(0,3)){
+                case 1:
+                    System.out.println("Current plan: ");
+                    for (int i = 0; i < 7; i++) {
+                        System.out.println("Day " + (i + 1) + ":");
+                        for (Workout workout : currentUser.getWeekPlan(i)) {
+                            workout.displayWorkout();
+                        }
+                    }
+                    break;
+                case 2:
+                    int count = customWorkoutCount();
+                    System.out.println("Edit plan: ");
+                    if (count == 0) {
+                        System.out.println("No custom workouts available. Please create a workout first.");
+                        break;
+                    }
+                    
+
+                    System.out.println("enter day of the week (1-7): ");
+                    int day = input(1,7);
+
+                    System.out.println("select workout to add to plan: ");
+                    currentUser.displayCustomWorkouts();
+
+                    int workoutIndex = input(0, count - 1);
+
+
+                    currentUser.addToPlan(day - 1, workoutIndex);
+                    currentUser.writeUserRecords();
+                    break;
+                case 3:
+                    System.out.println("reset plan: ");
+                    currentUser.resetPlan();
+                    currentUser.writeUserRecords();
+                    break;    
+                case 0:
+                    System.out.println("Back");
+                    return;
+            }
+        }
+        //calorie calculator
+        public static double calCalc(){
+             double weight = 0;
+             double height = 0;
+                int age = 0;
+            
+            //weight unit option selection
+           System.out.println("select weight unit: \n" + "1 kg: \n" + "2 lb: \n" + "0 exit: ");
+            switch (input(0,2)){
+                case 1:
+                    System.out.println("enter weight in kg: ");
+                    weight = inputDouble();
+                    break;
+                case 2:
+                    System.out.println("enter weight in lb: ");
+                    weight = inputDouble() / 2.205;
+                    break;
+
+                case 0:
+                    System.out.println("exit calorie calculator");
+                    return (0);
+            }
+                    //height unit option selection
+                    System.out.println("select height unit: \n" + "1 cm: \n" + "2 ft: \n" + "0 exit: ");
+                    switch (input(0,2)){
+                         
+                        case 1:
+                            System.out.println("enter height in cm: ");
+                            height = inputDouble();
+                            break;
+                        case 2:
+                            System.out.println("enter height in ft: ");
+                            height = inputDouble() * 30.48  ;
+                            break;
+                        case 0:
+                           System.out.println("exit calorie calculator");
+                    return (0);
+                    }
+                    //age input
+                    System.out.println("1 enter age: \n" + "0 exit: ");
+                    switch (input(0,1)){
+                        case 1:
+                            System.out.println("enter age: ");
+                            age = input(0,120);
+                            break;
+                        case 0:
+                           System.out.println("exit calorie calculator");
+                    return (0);
+                           
+                    }
+                    //gender selection
+                    System.out.println("select gender: \n" + "1 man: \n" + "2 woman: \n" + "0 exit: ");
+                    switch (input(0,2)){
+                        case 1:
+                            System.out.println("man: ");
+                            return (10 * weight) + (6.25 * height) - (5 * age) + 5;
+                            
+                            
+                        case 2:
+                            System.out.println("woman: ");
+                            return (10 * weight) + (6.25 * height) - (5 * age) - 161;
+                        case 0:
+                           System.out.println("exit calorie calculator");
+                    return (0);
+                            
+                    }
+                  
+return 0;
+            }
+        
+//count the number of custom workouts
+            public static int customWorkoutCount() {
+                int count = 0;
+                try {
+                    while (true) {
+                        currentUser.getCustomWorkout(count);
+                        count++;
+                    }
+                } catch (IndexOutOfBoundsException e) {
+                    return count;
+                }
+            }
+
+        //check for invalid option input
+        public static int input (int min, int max){
+          int input = 0;
+          while (true){
+            try {
+                System.out.println("Enter a number: ");
+                input = scanner.nextInt();
+                if (input < min || input > max){
+                    System.out.println("Invalid input please enter a number between " + min + " and " + max);
+                }
+                else {
+                    break;
+                }
+                
+            } catch (InputMismatchException e){
+                System.out.println("Invalid input");
+                scanner.nextLine();
+            }
+          }
+       return input;
+        }
+        public static double inputDouble (){
+            double input;
+            while (true){
+           try {
+                System.out.println("Enter a number: ");
+                return scanner.nextDouble();
+            } catch (InputMismatchException e){
+                System.out.println("Invalid input");
+                scanner.nextLine();
+                
+            }
+            }
+        }
+        public static String inputString() {
+    scanner.nextLine(); // clear leftover newline
+    System.out.print("Enter text: ");
+    return scanner.nextLine().replace(","," ");
+        }
+}
+  
+        
+
+
