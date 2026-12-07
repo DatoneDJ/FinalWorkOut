@@ -3,7 +3,7 @@ import java.util.Scanner;
 import java.util.Vector;
 import java.time.LocalDate;
 
-public class  Final_work{
+public class  FitnessTracker{
 
     public static Scanner scanner = new Scanner(System.in);
 
