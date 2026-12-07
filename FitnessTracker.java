@@ -3,7 +3,7 @@ import java.util.Scanner;
 import java.util.Vector;
 import java.time.LocalDate;
 
-public class  FitnessTracker{
+public class  Final_work{
 
     public static Scanner scanner = new Scanner(System.in);
 
@@ -42,7 +42,7 @@ currentUser.writeUsersList();
             "4. records: \n" +
             "0 exit: ");
 
-            option = input(0,4);
+            option = input(0,3);
 
             switch (option){
                 case 1:
@@ -66,7 +66,7 @@ currentUser.writeUsersList();
         //track workout or create a new one
         public static int workout(){
            while (true){
-            System.out.println("Workout" + "\n" + "1 track workout: \n" + "2 create new workout: \n" + "0 back: ");
+            System.out.println("Workout" + "\n" + "1 track workout: \n" + " 2 create new workout: \n" + "0 back: ");
             switch (input(0,2)){
                 case 1:
                     trackWorkout();
@@ -118,7 +118,14 @@ currentUser.writeUsersList();
         public static void trackWorkout(){
             //get the index of the current day of the week (0-6)
             int todayIndex = LocalDate.now().getDayOfWeek().getValue() - 1;
-            Vector<Workout> todaysPlan = currentUser.getWeekPlan(todayIndex);
+           
+            Vector<Workout> todaysPlan = new Vector<>();
+            try {
+                 todaysPlan = currentUser.getWeekPlan(todayIndex);
+            } catch (Exception e) {
+                System.out.println("no week plan found");
+            }
+          
             boolean plan = !todaysPlan.isEmpty();
 
             //display the planned workouts for today
