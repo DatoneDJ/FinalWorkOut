@@ -42,7 +42,7 @@ currentUser.writeUsersList();
             "4. records: \n" +
             "0 exit: ");
 
-            option = input(0,3);
+            option = input(0,4);
 
             switch (option){
                 case 1:
@@ -66,7 +66,7 @@ currentUser.writeUsersList();
         //track workout or create a new one
         public static int workout(){
            while (true){
-            System.out.println("Workout" + "\n" + "1 track workout: \n" + " 2 create new workout: \n" + "0 back: ");
+            System.out.println("Workout" + "\n" + "1 track workout: \n" + "2 create new workout: \n" + "0 back: ");
             switch (input(0,2)){
                 case 1:
                     trackWorkout();
