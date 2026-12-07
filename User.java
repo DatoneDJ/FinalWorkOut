@@ -343,6 +343,23 @@ public class User {
         
     }
     
+    public void displayReceipts(){
+        String fileLine;
+        try {            
+            BufferedReader reader = new BufferedReader(new FileReader(username + "Records.txt"));
+            
+            while ((fileLine = reader.readLine()) != null){
+                System.out.println(fileLine);
+            }
+            
+            reader.close();
+            
+            } catch (IOException e) {
+            System.out.println("Error reading file.");
+        }
+            
+    }
+    
     // Write user to users list method
     public void writeUsersList() {
         Vector<String> readList = new Vector<>();
